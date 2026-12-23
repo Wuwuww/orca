@@ -2,10 +2,7 @@ import { normalizeStatusBarUsageFormat } from '../../../../../shared/status-bar/
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import type { AppState } from '../../types'
 import { normalizeRightSidebarRoute } from '../right-sidebar/right-sidebar-route'
-import {
-  applyManualRepoOrder,
-  normalizeManualRepoOrder
-} from '../../../../../shared/repository/manual-repo-order'
+import { hydrateProjectGroupMembership } from './ui-slice-project-group-membership-hydration'
 import { hydrateFeatureInteractions } from './ui-slice-feature-interactions-hydration'
 import { normalizeContextualTourIds } from '../../../../../shared/feature-education/contextual-tours/contextual-tours'
 import { normalizeFeatureTipIds } from '../../../../../shared/feature-education/feature-tips'
@@ -77,8 +74,8 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
     /** Captures the incoming write baseline before overlaying dirty or in-flight local fields. */
     hydratePersistedUI: (ui, source = 'sync') =>
       set((s) => {
-        const manualRepoOrder = normalizeManualRepoOrder(ui.manualRepoOrder)
-        const orderedRepos = applyManualRepoOrder(s.repos, manualRepoOrder)
+        const { manualRepoOrder, projectGroupMembershipOverrides, orderedRepos } =
+          hydrateProjectGroupMembership(s.repos, ui)
         const listedRepoIds = new Set(s.repos.map((repo) => repo.id))
         // An empty catalog keeps everything; otherwise a moved repo whose host has not loaded stays.
         const validRepoIds =
@@ -132,6 +129,7 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
           projectOrderBy: ui.projectOrderBy,
           // Why: Active-only was retired; force the old flag off so an old profile can't invisibly narrow the workspace list.
           showActiveOnly: false,
+          projectGroupMembershipOverrides,
           ...hydrateWorkspaceFilters(
             ui,
             s,

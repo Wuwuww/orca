@@ -5,6 +5,7 @@ import type { AppState } from '../types'
 import type { SshRepoReadoption } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import type { ProjectHostSetup } from '../../../../shared/project/project-types'
 import type { Repo } from '../../../../shared/repository/repo-types'
+import type { ProjectGroupMembershipOverride } from '../../../../shared/project/groups/project-group-membership-overrides'
 import type { DeferredCatalogIcons } from '../../../../shared/repository/appearance/deferred-catalog-icons'
 import {
   projectHostSetupProjectionFromRepos,
@@ -72,7 +73,8 @@ export async function fetchRepoCatalogForTarget(
 
 export function mergeFetchedRepoCatalog(
   catalog: FetchedRepoCatalog,
-  currentRepos: readonly Repo[]
+  currentRepos: readonly Repo[],
+  membershipOverrides?: readonly ProjectGroupMembershipOverride[]
 ): {
   repos: readonly Repo[]
   projectHostSetupCompatibility: ProjectHostSetupProjection
@@ -85,7 +87,8 @@ export function mergeFetchedRepoCatalog(
       catalog.hostId
     ),
     catalog.hostId,
-    catalog.reposAtRequest
+    catalog.reposAtRequest,
+    membershipOverrides
   )
   return {
     repos,

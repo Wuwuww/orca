@@ -44,6 +44,7 @@ import {
 import { createHostWorkspaceStatusActions } from './ui-slice-host-workspace-statuses'
 import { createUiBotPreferenceActions } from './ui-slice-bot-preference-actions'
 import { createGroupPreferenceActions } from './collapsed-group-toggle'
+import { normalizeProjectGroupMembershipOverrides } from '../../../../../shared/project/groups/project-group-membership-overrides'
 
 /** Builds preference defaults and setters for the UI slice, leaving durable writes to the persistence layer. */
 export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
@@ -96,6 +97,12 @@ export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Par
       set({ automationHostFilter: filter })
     },
     manualRepoOrder: [],
+    projectGroupMembershipOverrides: [],
+    setProjectGroupMembershipOverrides: (overrides) => {
+      const projectGroupMembershipOverrides = normalizeProjectGroupMembershipOverrides(overrides)
+      set({ projectGroupMembershipOverrides })
+      window.api.ui.set({ projectGroupMembershipOverrides }).catch(console.error)
+    },
 
     hideDefaultBranchWorkspace: false,
     setHideDefaultBranchWorkspace: (v) => set({ hideDefaultBranchWorkspace: v }),

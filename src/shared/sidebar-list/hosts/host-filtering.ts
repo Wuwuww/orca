@@ -47,13 +47,25 @@ export function mayDrawHostSections(args: {
 export function filterProjectGroupsForVisibleHosts(
   projectGroups: readonly ProjectGroup[],
   visibleHostIdSet: ReadonlySet<ExecutionHostId> | null,
-  defaultHostId: ExecutionHostId
+  defaultHostId: ExecutionHostId,
+  repos?: readonly Repo[]
 ): readonly ProjectGroup[] {
   if (!visibleHostIdSet) {
     return projectGroups
   }
-  return projectGroups.filter((group) =>
-    visibleHostIdSet.has(getProjectGroupExecutionHostIdForRows(group, defaultHostId))
+  const memberGroupIds = new Set<string>()
+  for (const repo of repos ?? []) {
+    if (
+      repo.projectGroupId &&
+      visibleHostIdSet.has(getWorktreeExecutionHostId({}, repo, defaultHostId))
+    ) {
+      memberGroupIds.add(repo.projectGroupId)
+    }
+  }
+  return projectGroups.filter(
+    (group) =>
+      visibleHostIdSet.has(getProjectGroupExecutionHostIdForRows(group, defaultHostId)) ||
+      memberGroupIds.has(group.id)
   )
 }
 

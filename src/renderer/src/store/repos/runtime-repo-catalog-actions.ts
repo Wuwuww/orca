@@ -71,7 +71,11 @@ export function createRuntimeRepoCatalogActions(
             return s
           }
           const collectIcons = prepareCatalogIcons(catalog, s)
-          const result = mergeFetchedRepoCatalog(catalog, s.repos)
+          const result = mergeFetchedRepoCatalog(
+            catalog,
+            s.repos,
+            s.projectGroupMembershipOverrides
+          )
           const reconciliation = reconcileSupersededSshRepos(result.repos, s)
           const finalizedRepos = applyManualRepoOrder(reconciliation.repos, s.manualRepoOrder)
           const validRepoIds = new Set(finalizedRepos.map((repo) => repo.id))

@@ -190,7 +190,12 @@ export function computeRenderedSidebarRows(
     nestLineage: true,
     projectGroups: projectWindowScope
       ? scopedProjectGroups
-      : filterProjectGroupsForVisibleHosts(projectGroups, visibleHostIdSet, defaultHostId),
+      : filterProjectGroupsForVisibleHosts(
+          projectGroups,
+          visibleHostIdSet,
+          defaultHostId,
+          state.repos
+        ),
     placeholderRepoIds,
     importedWorktreesByRepo,
     newExternalWorktreesInboxByRepo: buildNewExternalWorktreesInboxCandidates(noticeInputs),

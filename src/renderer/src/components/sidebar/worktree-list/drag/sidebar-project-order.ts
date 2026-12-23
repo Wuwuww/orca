@@ -15,7 +15,7 @@ import { planRootProjectDrop, type RootProjectDrop } from './root-project-order-
 
 type Catalog = Pick<RepoSlice, 'repos' | 'projectGroups'>
 type Drop =
-  | { kind: 'repo'; project: Repo; order: number }
+  | { kind: 'repo'; project: Repo; groupId: string | null; order: number }
   | {
       kind: 'group'
       ranks: ReadonlyMap<string, { tabOrder: number; ownerHostId?: ExecutionHostId | null }>
@@ -31,8 +31,8 @@ function previewOrder(catalog: Catalog, move: Drop): Catalog {
     return {
       projectGroups,
       repos: repos.map((repo) =>
-        isSameRepoRow(repo, move.project) && repo.projectGroupId === move.project.projectGroupId
-          ? { ...repo, projectGroupOrder: move.order }
+        isSameRepoRow(repo, move.project)
+          ? { ...repo, projectGroupId: move.groupId, projectGroupOrder: move.order }
           : repo
       )
     }

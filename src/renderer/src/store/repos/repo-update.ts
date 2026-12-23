@@ -18,6 +18,7 @@ import type { RepoSlice, RepoUpdate } from './repo-state'
 import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { getProjectSetupRuntimeTarget } from '../projects/project-host-routing'
 import { mergeProjectCompatibilityForHostRepoChange } from './repo-catalog-identity'
+import { withProjectGroupMembershipOverride } from '../../../../shared/project/groups/project-group-membership-overrides'
 
 export function sanitizeRepoUpdate(updates: RepoUpdate): RepoUpdate {
   const sanitized = { ...updates }
@@ -181,6 +182,13 @@ export function createRepoUpdateActions(
             return false
           }
           set((s) => {
+            const withOverride = (repo: Repo): Repo =>
+              withProjectGroupMembershipOverride(
+                repo,
+                s.projectGroupMembershipOverrides,
+                ownerHostId,
+                projectId
+              )
             const nextRepos = s.repos.map((r) => {
               const matchesOwner = ownerHasExplicitHost
                 ? repoMatchesHostIdentity(r, projectId, ownerHostId)
@@ -192,11 +200,11 @@ export function createRepoUpdateActions(
                 return r
               }
               if (updatedRepo) {
-                return (
+                const adopted =
                   s.githubSourceCollections?.adopt(
                     adoptFromEndpoint(target, { kind: 'repo', row: updatedRepo })
                   ) ?? adoptFromEndpoint(target, { kind: 'repo', row: updatedRepo })
-                )
+                return withOverride(adopted)
               }
               let mergedRepo: Repo = r
               const {
@@ -267,7 +275,7 @@ export function createRepoUpdateActions(
               } else if (browserProfileId !== undefined) {
                 mergedRepo = { ...mergedRepo, browserProfileId }
               }
-              return s.githubSourceCollections?.adopt(mergedRepo) ?? mergedRepo
+              return withOverride(s.githubSourceCollections?.adopt(mergedRepo) ?? mergedRepo)
             })
             return {
               repos: nextRepos,

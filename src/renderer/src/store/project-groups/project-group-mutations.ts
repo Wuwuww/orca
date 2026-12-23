@@ -20,7 +20,11 @@ import { ipcOrRuntimeTargetForHostId } from '../../runtime/rpc/targets/runtime-c
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { ProjectRemovalFailure, RepoSlice } from '../repos/repo-state'
 import { mergeProjectCompatibilityForHostRepoChange } from '../repos/repo-catalog-identity'
-import { applyProjectGroupDeleteCascade } from './project-group-removal-state'
+import { removeProjectGroupMembershipOverride } from '../../../../shared/project/groups/project-group-membership-overrides'
+import {
+  deleteProjectGroupWithMemberships,
+  moveProjectToCrossHostGroup
+} from './project-group-membership-mutations'
 import { adoptFromEndpoint } from '../host-catalog/endpoint-catalog-adoption'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { toast } from 'sonner'
@@ -128,7 +132,7 @@ export function createProjectGroupMutationActions(
         if (!deleted) {
           return false
         }
-        set((s) => applyProjectGroupDeleteCascade(s, groupId, ownerHostId))
+        deleteProjectGroupWithMemberships({ set, get, groupId, ownerHostId })
         return true
       } catch (err) {
         console.error('Failed to delete project group:', err)
@@ -245,8 +249,15 @@ export function createProjectGroupMutationActions(
         if (!repo || !repoHostId || !target) {
           return fail(notifyProjectMoveFailed)
         }
-        if (groupId && !isProjectGroupJoinableFromCatalog(get().projectGroups, groupId, target)) {
+        if (groupId && !get().projectGroups.some((group) => group.id === groupId)) {
           return fail(notifyProjectGroupOnOtherHost)
+        }
+        const hostOwnsGroup =
+          groupId !== null &&
+          isProjectGroupJoinableFromCatalog(get().projectGroups, groupId, target)
+        if (groupId && !hostOwnsGroup) {
+          moveProjectToCrossHostGroup({ set, get, repo, repoHostId, groupId, order })
+          return true
         }
         const moved =
           target.kind === 'local'
@@ -270,6 +281,14 @@ export function createProjectGroupMutationActions(
         }
         const ownedMoved = adoptFromEndpoint(target, { kind: 'repo', row: moved })
         const movedHostId = getRepoExecutionHostId(ownedMoved)
+        const nextOverrides = removeProjectGroupMembershipOverride(
+          get().projectGroupMembershipOverrides,
+          repoHostId,
+          repo.id
+        )
+        if (nextOverrides.length !== (get().projectGroupMembershipOverrides?.length ?? 0)) {
+          get().setProjectGroupMembershipOverrides(nextOverrides)
+        }
         set((s) => {
           const nextRepos = s.repos.map((candidate) =>
             isSameRepoRow(candidate, repo) ? ownedMoved : candidate

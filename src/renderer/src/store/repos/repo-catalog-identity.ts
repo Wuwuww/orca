@@ -1,5 +1,9 @@
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { applyInheritedProjectGroups } from '../../../../shared/project/groups/project-group-inheritance'
+import {
+  applyProjectGroupMembershipOverrides,
+  type ProjectGroupMembershipOverride
+} from '../../../../shared/project/groups/project-group-membership-overrides'
 import { reconcileCatalogRows } from '../../../../shared/collections/catalog-row-reconcile'
 import { getRepoRowIdentity } from './repo-host-identity'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -14,9 +18,13 @@ export function mergeFetchedReposForHost(
   fetched: readonly Repo[],
   hostId: string,
   /** The rows when the request went out; omitted, every row of the host is the answer's to drop. */
-  reposAtRequest?: readonly Repo[]
+  reposAtRequest?: readonly Repo[],
+  membershipOverrides?: readonly ProjectGroupMembershipOverride[]
 ): readonly Repo[] {
-  const fetchedWithProjectGroups = applyInheritedProjectGroups(previous, fetched)
+  const fetchedWithProjectGroups = applyProjectGroupMembershipOverrides(
+    applyInheritedProjectGroups(previous, fetched),
+    membershipOverrides
+  )
   const fetchedIdentities = new Set(fetchedWithProjectGroups.map(getRepoRowIdentity))
   const requested = reposAtRequest ? new Set(reposAtRequest.map(getRepoRowIdentity)) : null
   const preserved = previous.filter((repo) => {
