@@ -20,6 +20,7 @@ import {
 import { HANDED_WORKSPACES_MAX, HandedWorkspaceSchema } from './bot-made-for-workspaces'
 import { RuntimeHostDescriptorSchema } from '../remote-runtime/host-status/runtime-host-descriptor'
 import { escapeRegex } from '../text/regex-escaping'
+import { ProjectGroupCoordinatorContextSchema } from '../project/groups/project-group-coordinator-schema'
 
 const line = (max: number) => z.string().trim().min(1).max(max)
 
@@ -75,7 +76,9 @@ export const BotProposalSchema = lazyZodSchema(() =>
     /** The agent a bot's card asks for (`--agent`); absent, the card makes it on its proposer's. */
     agent: z.enum(BOT_AGENTS).optional(),
     launch: BotLaunchSchema.optional(),
-    destination: BotOfferDestinationSchema.optional()
+    destination: BotOfferDestinationSchema.optional(),
+    /** Set when the new bot is created as a project-group coordinator. */
+    coordinatorContext: ProjectGroupCoordinatorContextSchema.optional()
   })
 )
 
@@ -147,6 +150,7 @@ export function proposalCreateParams(
       : {}),
     ...(proposal.worktrees?.length ? { handOff: proposal.worktrees } : {}),
     seed,
+    ...(proposal.coordinatorContext ? { coordinatorContext: proposal.coordinatorContext } : {}),
     ...(template && target.templatePackages
       ? { fromTemplate: { id: template.id, skills: [...(target.skills ?? template.skills)] } }
       : {}),

@@ -17,6 +17,7 @@ import {
 } from '../rpc-param-primitives'
 import { createRepoUpdateSchema } from './repo-update-params'
 import { RepoSelector, RepoWithHost } from '../github/github-repo-target-params'
+import { ProjectGroupCoordinatorContextSchema } from '../../project/groups/project-group-coordinator-schema'
 
 export const RepoPath = lazyZodSchema(() =>
   z.object({
@@ -132,7 +133,9 @@ export const ProjectGroupUpdate = lazyZodSchema(() =>
       isCollapsed: z.boolean().optional(),
       tabOrder: OptionalFiniteNumber,
       rootProjectOrder: z.number().finite().nullable().optional(),
-      color: OptionalString.nullable().optional()
+      color: OptionalString.nullable().optional(),
+      coordinatorBotId: OptionalString.nullable().optional(),
+      coordinatorBoundAt: z.number().finite().nullable().optional()
     })
   })
 )
@@ -152,6 +155,14 @@ export const ProjectGroupHooksCheck = lazyZodSchema(() =>
 export const ProjectGroupUpdateMany = lazyZodSchema(() =>
   z.object({
     mutations: z.array(ProjectGroupUpdate)
+  })
+)
+
+export const ProjectGroupCoordinatorSync = lazyZodSchema(() =>
+  z.object({
+    botId: requiredString('Missing bot id'),
+    context: ProjectGroupCoordinatorContextSchema.nullable(),
+    ensureSoulBlock: z.boolean().optional()
   })
 )
 

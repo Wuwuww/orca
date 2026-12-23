@@ -16,13 +16,21 @@ export type ProjectGroup = {
   rootProjectOrder?: number
   isCollapsed: boolean
   color: string | null
+  /** Native Orca bot (on this desktop's local host) bound as this group's coordinator. */
+  coordinatorBotId?: string
+  /** When `coordinatorBotId` was bound (ms since epoch). */
+  coordinatorBoundAt?: number
   createdAt: number
   updatedAt: number
 }
 
 export type ProjectGroupUpdate = Partial<
   Pick<ProjectGroup, 'name' | 'isCollapsed' | 'tabOrder' | 'color' | 'hookSettings'>
-> & { rootProjectOrder?: number | null }
+> & {
+  rootProjectOrder?: number | null
+  coordinatorBotId?: string | null
+  coordinatorBoundAt?: number | null
+}
 
 export type ProjectGroupMutation = { groupId: string; updates: ProjectGroupUpdate }
 

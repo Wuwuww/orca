@@ -40,10 +40,11 @@ import {
   folderBackedProjectGroupOf,
   folderBackedProjectGroupPathStatus
 } from './section-header-folder-group'
+import { ProjectGroupCreateWorkspaceButton } from './project-group-header-actions'
 import {
-  ProjectGroupCreateWorkspaceButton,
-  ProjectGroupHeaderMenu
-} from './project-group-header-actions'
+  ProjectGroupCoordinatorHeaderChip,
+  ProjectGroupHeaderMenuSlot
+} from './project-group-coordinator-header'
 import { RepoHeaderMenuScope, RepoHeaderRepoButtons } from './repo-header-project-actions'
 import { shouldIgnoreRepoHeaderToggle, toggleSectionHeaderCollapse } from './header-event-guards'
 import { SectionHeaderCollapseAffordance } from './SectionHeaderCollapseAffordance'
@@ -353,6 +354,7 @@ export function renderWorktreeSectionHeaderRow(
                   {isPinnedHeader ? collapseAffordance : null}
                   {hostContext ? <ProjectHeaderHostLabel context={hostContext} /> : null}
                   <RepoForkIndicator upstream={row.repo?.upstream} />
+                  <ProjectGroupCoordinatorHeaderChip row={row} />
                   <FolderPathStatusIndicator status={projectGroupPathStatus} />
                   <FolderGroupWslBridgeOfflineIndicator
                     group={folderBackedProjectGroup}
@@ -371,17 +373,12 @@ export function renderWorktreeSectionHeaderRow(
               <ProjectHeaderActions>
                 {collapseAffordance}
 
-                {isProjectGroupHeader && !row.repo && projectGroupIdForHeader ? (
-                  <ProjectGroupHeaderMenu
-                    groupId={projectGroupIdForHeader}
-                    hostId={projectGroupHostIdForHeader}
-                    label={label}
-                    projectGroup={folderBackedProjectGroup}
-                    onRefreshProjectGroup={ctx.onRefreshProjectGroup}
-                    onRename={ctx.onRenameProjectGroup}
-                    onDelete={ctx.onDeleteProjectGroup}
-                  />
-                ) : null}
+                <ProjectGroupHeaderMenuSlot
+                  row={row}
+                  ctx={ctx}
+                  label={label}
+                  folderBackedProjectGroup={folderBackedProjectGroup}
+                />
 
                 {folderBackedProjectGroup ? (
                   <ProjectGroupCreateWorkspaceButton

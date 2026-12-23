@@ -96,7 +96,7 @@ export class BotController {
   /** Fires when a teammate Home's title changes (bot-share-name-changes.ts). */
   readonly shareNames = new BotShareNameChanges()
 
-  constructor(private readonly deps: BotControllerDependencies) {
+  constructor(readonly deps: BotControllerDependencies) {
     this.memory = hostBotMemoryRecord(deps.filesystem)
     this.slackIcons = botSlackIconsOf(this, deps, (work) => this.serialize(work))
     this.avatarUploads = new BotAvatarUploadGate(
@@ -361,7 +361,7 @@ export class BotController {
     }, botId)
   }
 
-  private serialize<T>(work: () => Promise<T>, suppressBotId?: string): Promise<T> {
+  serialize<T>(work: () => Promise<T>, suppressBotId?: string): Promise<T> {
     const step = suppressBotId ? () => withoutBotHandover(suppressBotId, work) : work
     const run = this.tail.then(step, step)
     this.tail = run.catch(() => undefined)

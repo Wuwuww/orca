@@ -5,8 +5,10 @@ import { useTranslate } from '@/i18n/use-translate'
 import { findRepoForHost } from '@/store/repos/repo-host-identity'
 import type { AppState } from '@/store/types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
+import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
 import type { NewExternalWorktreesInboxActionState } from '../listing/new-external-worktrees-inbox-actions'
 import type { ProjectGroupDialogs } from './use-project-group-dialogs'
+import { ProjectGroupCoordinatorDialogs } from './ProjectGroupCoordinatorDialogs'
 
 const LazyProjectGroupNameDialog = lazyWithRetry(
   () =>
@@ -32,6 +34,7 @@ const LazyProjectGroupDeleteDialog = lazyWithRetry(
 export function SidebarWorktreeListDialogs({
   dialogs,
   repos,
+  projectGroups,
   settings,
   suppressExternalWorktreeInboxRepoId,
   setSuppressExternalWorktreeInboxRepoId,
@@ -41,6 +44,7 @@ export function SidebarWorktreeListDialogs({
 }: {
   dialogs: ProjectGroupDialogs
   repos: readonly Repo[]
+  projectGroups: readonly ProjectGroup[]
   settings: AppState['settings']
   suppressExternalWorktreeInboxRepoId: string | null
   setSuppressExternalWorktreeInboxRepoId: (repoId: string | null) => void
@@ -158,6 +162,15 @@ export function SidebarWorktreeListDialogs({
             unsavedTargets={dialogs.deleteUnsavedTargets}
           />
         </React.Suspense>
+      ) : null}
+      {dialogs.coordinatorDialog ? (
+        <ProjectGroupCoordinatorDialogs
+          state={dialogs.coordinatorDialog}
+          onChange={dialogs.setCoordinatorDialog}
+          onClose={() => dialogs.setCoordinatorDialog(null)}
+          projectGroups={projectGroups}
+          repos={repos}
+        />
       ) : null}
     </>
   )

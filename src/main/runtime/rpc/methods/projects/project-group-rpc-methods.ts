@@ -1,7 +1,9 @@
 import { defineMethod } from '../../core'
+import { writeBotProjectGroupCoordinatorContext } from '../../../../bots/bot-project-group-coordinator'
 import { projectRepoVisibilityForClient } from '../../workspace-client-views/repo-visibility-projection'
 import {
   ProjectGroupHooksCheck,
+  ProjectGroupCoordinatorSync,
   ProjectGroupCreate,
   ProjectGroupImportNested,
   ProjectGroupMoveProject,
@@ -59,6 +61,22 @@ export const PROJECT_GROUP_METHODS = [
     params: ProjectGroupUpdateMany,
     handler: async (params, { runtime }) => ({
       groups: await runtime.updateProjectGroups(params.mutations)
+    })
+  }),
+  defineMethod({
+    name: 'projectGroup.syncCoordinatorContext',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: ProjectGroupCoordinatorSync,
+    handler: async (params, { runtime }) => ({
+      updated: await writeBotProjectGroupCoordinatorContext(
+        runtime.bots,
+        params.botId,
+        params.context,
+        {
+          ensureSoulBlock: params.ensureSoulBlock === true
+        }
+      )
     })
   }),
   defineMethod({

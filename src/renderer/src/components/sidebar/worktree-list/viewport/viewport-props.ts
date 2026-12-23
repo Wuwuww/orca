@@ -65,6 +65,10 @@ export type VirtualizedWorktreeViewportProps = {
   handleRemoveProjectFromGroup: (repo: Repo) => void
   handleRenameProjectGroup: (groupId: string, currentName: string, hostId?: ExecutionHostId) => void
   handleDeleteProjectGroup: (groupId: string, groupName: string, hostId?: ExecutionHostId) => void
+  handleCreateProjectGroupCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  handleAssignProjectGroupCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  handleOpenProjectGroupCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  handleUnbindProjectGroupCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
   handleRefreshProjectGroup?: (projectGroup: ProjectGroup) => void
   handleCreateFolderWorkspace: (projectGroup: ProjectGroup) => void
   pendingRevealWorktree: PendingSidebarWorktreeReveal | null

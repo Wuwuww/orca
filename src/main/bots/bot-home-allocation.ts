@@ -7,6 +7,11 @@ import type { RuntimeStore } from '../runtime/construction/runtime-store-contrac
 import type { BotControllerDependencies } from './bot-controller'
 import type { BotAllocationCheckpoint } from './bot-controller-store'
 import { botHomeFolder, isBotsProjectGroup, writeBotHome } from './bot-home'
+import { writeProjectGroupCoordinatorHome } from './bot-project-group-coordinator'
+import {
+  projectGroupCoordinatorBotPurpose,
+  renderProjectGroupCoordinatorSoul
+} from '../../shared/project/groups/project-group-coordinator'
 
 export type HomeStore = Required<Pick<RuntimeStore, 'getProjectGroups' | 'createProjectGroup'>>
 type HomeRecord = { folder: string; folderWorkspaceId: string }
@@ -23,9 +28,27 @@ export async function allocateBotHome(
   const slug = templateBotFolderName(name, botTemplate(templateId), input.templateNameShown)
   const folder = checkpoint ? `${slug}-${id}` : slug
   await checkpoint?.({ ...draft, folder, folderWorkspaceId: id })
-  const soul = input.seed ? proposalSoul(name, input.seed) : undefined
-  const fill = (path: string, folder: string) =>
-    writeBotHome(deps.filesystem, path, { ...draft, folder, folderWorkspaceId: '' }, soul)
+  const soul = input.coordinatorContext
+    ? renderProjectGroupCoordinatorSoul(
+        name,
+        input.seed?.purpose ??
+          projectGroupCoordinatorBotPurpose(input.coordinatorContext.groupName),
+        input.coordinatorContext
+      )
+    : input.seed
+      ? proposalSoul(name, input.seed)
+      : undefined
+  const fill = async (path: string, folder: string) => {
+    await writeBotHome(deps.filesystem, path, { ...draft, folder, folderWorkspaceId: '' }, soul)
+    if (input.coordinatorContext) {
+      await writeProjectGroupCoordinatorHome({
+        fs: deps.filesystem,
+        folder: path,
+        botId: id,
+        context: input.coordinatorContext
+      })
+    }
+  }
   return makeBotsHome(deps, store, folder, name, agent, fill, Boolean(checkpoint))
 }
 

@@ -31,6 +31,11 @@ export function ProjectGroupHeaderMenu({
   label,
   projectGroup,
   onRefreshProjectGroup,
+  coordinatorBotId,
+  onCreateCoordinator,
+  onAssignCoordinator,
+  onOpenCoordinator,
+  onUnbindCoordinator,
   onRename,
   onDelete
 }: {
@@ -40,6 +45,11 @@ export function ProjectGroupHeaderMenu({
   label: string
   projectGroup: ProjectGroup | null
   onRefreshProjectGroup?: (projectGroup: ProjectGroup) => void
+  coordinatorBotId?: string | null
+  onCreateCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  onAssignCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  onOpenCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  onUnbindCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
   onRename: (groupId: string, currentName: string, hostId?: ExecutionHostId) => void
   onDelete: (groupId: string, groupName: string, hostId?: ExecutionHostId) => void
 }): React.JSX.Element {
@@ -75,6 +85,11 @@ export function ProjectGroupHeaderMenu({
             label={label}
             projectGroup={projectGroup}
             onRefreshProjectGroup={onRefreshProjectGroup}
+            coordinatorBotId={coordinatorBotId}
+            onCreateCoordinator={onCreateCoordinator}
+            onAssignCoordinator={onAssignCoordinator}
+            onOpenCoordinator={onOpenCoordinator}
+            onUnbindCoordinator={onUnbindCoordinator}
             onRename={onRename}
             onDelete={onDelete}
           />

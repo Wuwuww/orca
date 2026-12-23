@@ -1,21 +1,12 @@
 import React from 'react'
-import { Layers, RefreshCw, Sparkles } from 'lucide-react'
+import { ExternalLink, Layers, RefreshCw, Sparkles, Unplug } from 'lucide-react'
 import { toast } from 'sonner'
 import { DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { applyMultiRepoProjectUpgradeResult } from '@/lib/workspace/project-group-upgrade'
-import { getRepoWorkspaceCreationTargetHint } from '@/lib/workspace/creation/project-host-workspace-target'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { useTranslate } from '@/i18n/use-translate'
-import { appStoreActions } from '@/store/actions'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { getHostDisplayLabelOverrides } from '../../../../../../shared/execution-host/host-setting-overrides'
-import {
-  buildProjectGroupCoordinatorPrompt,
-  getProjectGroupMemberRepos
-} from '../../../../../../shared/project/groups/project-group-coordinator'
 import type { ProjectGroup } from '../../../../../../shared/project/groups/project-group-types'
 import {
-  getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
@@ -28,6 +19,11 @@ export function ProjectGroupHeaderMenuContent({
   label,
   projectGroup,
   onRefreshProjectGroup,
+  coordinatorBotId,
+  onCreateCoordinator,
+  onAssignCoordinator,
+  onOpenCoordinator,
+  onUnbindCoordinator,
   onRename,
   onDelete
 }: {
@@ -36,63 +32,16 @@ export function ProjectGroupHeaderMenuContent({
   label: string
   projectGroup: ProjectGroup | null
   onRefreshProjectGroup?: (projectGroup: ProjectGroup) => void
+  coordinatorBotId?: string | null
+  onCreateCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  onAssignCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  onOpenCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  onUnbindCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
   onRename: (groupId: string, currentName: string, hostId?: ExecutionHostId) => void
   onDelete: (groupId: string, groupName: string, hostId?: ExecutionHostId) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const repos = useAppStoreKey('repos')
-  const projectGroups = useAppStoreKey('projectGroups')
-  const projectHostSetups = useAppStoreKey('projectHostSetups')
-  const settings = useAppStoreKey('settings')
   const onRefresh = getFolderProjectGroupRefreshHandler(projectGroup, onRefreshProjectGroup)
-  const storedGroup =
-    projectGroups.find(
-      (candidate) =>
-        candidate.id === groupId && (!hostId || getRepoExecutionHostId(candidate) === hostId)
-    ) ??
-    projectGroups.find((candidate) => candidate.id === groupId) ??
-    projectGroup
-  const coordinatorMembers = storedGroup
-    ? getProjectGroupMemberRepos(repos, projectGroups, storedGroup.id)
-    : []
-  const canStartCoordinator = Boolean(
-    storedGroup && (storedGroup.parentPath || coordinatorMembers.length > 0)
-  )
-  const handleStartCoordinator = (): void => {
-    if (!storedGroup) {
-      return
-    }
-    const hostLabels = getHostDisplayLabelOverrides(settings)
-    const defaultAgent =
-      settings?.defaultTuiAgent && settings.defaultTuiAgent !== 'blank'
-        ? settings.defaultTuiAgent
-        : null
-    const note = buildProjectGroupCoordinatorPrompt({
-      group: storedGroup,
-      repos: coordinatorMembers,
-      hostLabelOf: (hostId) => hostLabels.get(hostId)
-    })
-    const firstMember = coordinatorMembers[0]
-    const workspaceTarget = firstMember
-      ? getRepoWorkspaceCreationTargetHint(firstMember, projectHostSetups)
-      : undefined
-    if (!storedGroup.parentPath && !workspaceTarget) {
-      toast.error(
-        t(
-          'auto.components.sidebar.WorktreeList.coordinatorNeedsProject',
-          'Add a project to this group before starting a coordinator'
-        )
-      )
-      return
-    }
-    appStoreActions.openModal('new-workspace-composer', {
-      ...(storedGroup.parentPath
-        ? { initialProjectGroupId: storedGroup.id }
-        : { initialWorkspaceTarget: workspaceTarget }),
-      recovery: { note, agent: defaultAgent },
-      telemetrySource: 'sidebar'
-    })
-  }
   const canUpgradeToMultiRepo = Boolean(
     projectGroup &&
     projectGroup.createdFrom === 'folder-scan' &&
@@ -155,10 +104,41 @@ export function ProjectGroupHeaderMenuContent({
           {t('auto.components.sidebar.WorktreeList.refreshProjectGroup', 'Refresh projects')}
         </DropdownMenuItem>
       ) : null}
-      <DropdownMenuItem disabled={!canStartCoordinator} onSelect={handleStartCoordinator}>
-        <Sparkles className="size-3.5" />
-        {t('auto.components.sidebar.WorktreeList.startGroupCoordinator', 'Start group coordinator')}
-      </DropdownMenuItem>
+      {coordinatorBotId ? (
+        <>
+          <DropdownMenuItem onSelect={() => onOpenCoordinator(groupId, hostId)}>
+            <ExternalLink className="size-3.5" />
+            {t('auto.components.sidebar.WorktreeList.openGroupCoordinator', 'Open coordinator bot')}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onAssignCoordinator(groupId, hostId)}>
+            <Sparkles className="size-3.5" />
+            {t(
+              'auto.components.sidebar.WorktreeList.changeGroupCoordinator',
+              'Change coordinator bot…'
+            )}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onUnbindCoordinator(groupId, hostId)}>
+            <Unplug className="size-3.5" />
+            {t('auto.components.sidebar.WorktreeList.unbindGroupCoordinator', 'Unbind coordinator')}
+          </DropdownMenuItem>
+        </>
+      ) : (
+        <>
+          <DropdownMenuItem onSelect={() => onCreateCoordinator(groupId, hostId)}>
+            <Sparkles className="size-3.5" />
+            {t(
+              'auto.components.sidebar.WorktreeList.createGroupCoordinator',
+              'Create group coordinator bot…'
+            )}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onAssignCoordinator(groupId, hostId)}>
+            {t(
+              'auto.components.sidebar.WorktreeList.assignGroupCoordinator',
+              'Assign coordinator bot…'
+            )}
+          </DropdownMenuItem>
+        </>
+      )}
       <DropdownMenuItem onSelect={() => onRename(groupId, label, hostId)}>
         {t('auto.components.sidebar.WorktreeList.4d7b73658c', 'Rename group')}
       </DropdownMenuItem>

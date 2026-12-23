@@ -31,6 +31,7 @@ import { BotLaunchSchema } from '../bots/bot-launch'
 import { BOT_OFFER_ALREADY_ANSWERED, BotOfferAnswerUpdateSchema } from '../bots/bot-offer-answers'
 import { OptionalBoolean, OptionalString, requiredString } from './rpc-param-primitives'
 import { ACCESS_REQUEST_TOKEN_PATTERN } from '../connector-bot-access-contract'
+import { ProjectGroupCoordinatorContextSchema } from '../project/groups/project-group-coordinator-schema'
 
 /** Why a bots.* call refused. */
 export const BOT_ERROR_CODES = [
@@ -70,6 +71,8 @@ export const BotCreate = lazyZodSchema(() =>
     takingOver: z.literal(true).optional(),
     /** What the new bot is for, from a template or a proposal: seeded into its SOUL.md before its first turn. */
     seed: BotProposalSeedSchema.optional(),
+    /** Project group this new bot coordinates: seeds its SOUL.md with the group context and writes PROJECT-GROUP.md. */
+    coordinatorContext: ProjectGroupCoordinatorContextSchema.optional(),
     /** The bot-create card the owner accepted: the proposing bot and that card's id. */
     fromOffer: z.object({ botId: z.string().min(1), offerId: z.string().min(1) }).optional(),
     /** A built-in template the owner reviewed: the host applies its own catalog's package, keeping only the

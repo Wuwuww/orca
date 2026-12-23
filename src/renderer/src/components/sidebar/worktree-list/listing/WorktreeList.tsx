@@ -37,6 +37,7 @@ import { markSidebarWorktreeActiveImmediately } from '../rows/option-dom'
 import { NOOP_WORKSPACE_BOARD_DRAG_PREVIEW_CALLBACK } from '../drag/drop-commit-context'
 import { useAgentSendTargetWorktreeId } from './use-agent-send-target'
 import { useProjectGroupDialogs } from '../rows/use-project-group-dialogs'
+import { useProjectGroupCoordinatorSync } from './use-project-group-coordinator-sync'
 import { useSidebarRevealRequests } from '../navigation/use-reveal-requests'
 import { useSidebarWorktreeFilters } from './use-filters'
 import { useSidebarWorktreeSelection } from '../navigation/use-selection'
@@ -139,6 +140,7 @@ const WorktreeList = React.memo(function WorktreeList({
   const collapsedGroups = useAppStoreKey('collapsedGroups')
   const folderWorkspaces = useAppStore((s) => selectFolderWorkspaces(s))
   const settings = useAppStoreKey('settings')
+  useProjectGroupCoordinatorSync({ projectGroups, repos, settings })
   const cardProps = useAppStoreKey('worktreeCardProperties')
   const { prCache, hostedReviewCache } = useAppStore(
     useShallow((s) => selectWorktreeListReviewCacheInputs(s, groupBy, cardProps))
@@ -286,6 +288,7 @@ const WorktreeList = React.memo(function WorktreeList({
       <SidebarWorktreeListDialogs
         dialogs={projectGroupDialogs}
         repos={repos}
+        projectGroups={projectGroups}
         settings={settings}
         suppressExternalWorktreeInboxRepoId={
           externalWorktreeCards.suppressExternalWorktreeInboxRepoId
@@ -339,6 +342,16 @@ const WorktreeList = React.memo(function WorktreeList({
         handleRemoveProjectFromGroup={projectGroupDialogs.handleRemoveProjectFromGroup}
         handleRenameProjectGroup={projectGroupDialogs.handleRenameProjectGroup}
         handleDeleteProjectGroup={projectGroupDialogs.handleDeleteProjectGroup}
+        handleCreateProjectGroupCoordinator={
+          projectGroupDialogs.handleCreateProjectGroupCoordinator
+        }
+        handleAssignProjectGroupCoordinator={
+          projectGroupDialogs.handleAssignProjectGroupCoordinator
+        }
+        handleOpenProjectGroupCoordinator={projectGroupDialogs.handleOpenProjectGroupCoordinator}
+        handleUnbindProjectGroupCoordinator={
+          projectGroupDialogs.handleUnbindProjectGroupCoordinator
+        }
         handleRefreshProjectGroup={projectGroupDialogs.handleRefreshProjectGroup}
         handleCreateFolderWorkspace={handleCreateFolderWorkspace}
         pendingRevealWorktree={pendingRevealWorktree}
