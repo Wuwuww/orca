@@ -77,6 +77,8 @@ export const ProjectGroupSchema = z.object({
   rootProjectOrder: salvagedOptional('rootProjectOrder', z.number().finite()),
   isCollapsed: z.boolean(),
   color: z.string().nullable(),
+  coordinatorBotId: salvagedOptional('coordinatorBotId', z.string().min(1)),
+  coordinatorBoundAt: salvagedOptional('coordinatorBoundAt', z.number().finite()),
   createdAt: z.number(),
   updatedAt: z.number()
 }) satisfies z.ZodType<ProjectGroup, unknown>

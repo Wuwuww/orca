@@ -179,6 +179,20 @@ export class ProjectGroupPersistenceOperations {
     if (updates.color !== undefined) {
       group.color = typeof updates.color === 'string' ? updates.color : null
     }
+    if (updates.coordinatorBotId === null) {
+      delete group.coordinatorBotId
+      delete group.coordinatorBoundAt
+    } else if (typeof updates.coordinatorBotId === 'string' && updates.coordinatorBotId.trim()) {
+      group.coordinatorBotId = updates.coordinatorBotId.trim()
+    }
+    if (updates.coordinatorBoundAt === null) {
+      delete group.coordinatorBoundAt
+    } else if (
+      typeof updates.coordinatorBoundAt === 'number' &&
+      Number.isFinite(updates.coordinatorBoundAt)
+    ) {
+      group.coordinatorBoundAt = updates.coordinatorBoundAt
+    }
     if (updates.hookSettings !== undefined) {
       group.hookSettings = updates.hookSettings
     }

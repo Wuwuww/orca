@@ -47,6 +47,15 @@ export function SectionHeaderActions({
           label={label}
           projectGroup={folderBackedProjectGroup}
           onRefreshProjectGroup={ctx.onRefreshProjectGroup}
+          coordinatorBotId={
+            row.projectGroup && 'coordinatorBotId' in row.projectGroup
+              ? row.projectGroup.coordinatorBotId
+              : undefined
+          }
+          onCreateCoordinator={ctx.onCreateProjectGroupCoordinator}
+          onAssignCoordinator={ctx.onAssignProjectGroupCoordinator}
+          onOpenCoordinator={ctx.onOpenProjectGroupCoordinator}
+          onUnbindCoordinator={ctx.onUnbindProjectGroupCoordinator}
           onRename={ctx.onRenameProjectGroup}
           onDelete={ctx.onDeleteProjectGroup}
         />

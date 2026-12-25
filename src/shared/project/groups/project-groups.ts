@@ -91,6 +91,12 @@ export function normalizeProjectGroups(value: unknown): ProjectGroup[] {
         : {}),
       isCollapsed: raw.isCollapsed === true,
       color: typeof raw.color === 'string' ? raw.color : null,
+      ...(typeof raw.coordinatorBotId === 'string' && raw.coordinatorBotId.trim()
+        ? { coordinatorBotId: raw.coordinatorBotId.trim() }
+        : {}),
+      ...(typeof raw.coordinatorBoundAt === 'number' && Number.isFinite(raw.coordinatorBoundAt)
+        ? { coordinatorBoundAt: raw.coordinatorBoundAt }
+        : {}),
       createdAt:
         typeof raw.createdAt === 'number' && Number.isFinite(raw.createdAt) ? raw.createdAt : now,
       updatedAt:

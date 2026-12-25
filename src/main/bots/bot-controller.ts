@@ -101,9 +101,7 @@ export class BotController {
     this.slackIcons = botSlackIconsOf(this, deps, (work) => this.serialize(work))
     this.avatarUploads = new BotAvatarUploadGate(
       {
-        filesystem: deps.filesystem,
-        botsRoot: deps.botsRoot,
-        notifyBotsWritten: deps.notifyBotsWritten,
+        ...deps,
         requireStore: () => requireBotStore(deps.getStore()),
         requireBot: requireStoredBot
       },
@@ -119,6 +117,9 @@ export class BotController {
   assertEnabled(): void {
     assertHostBotsEnabled(this.deps.getStore()?.getSettings())
   }
+
+  withCoordinatorHome = <T>(work: (deps: BotControllerDependencies) => Promise<T>) =>
+    this.serialize(() => work(this.deps))
 
   list(): Bot[] {
     return this.deps.getStore()?.getBots?.() ?? []

@@ -50,6 +50,7 @@ export type ProjectRpcResults = {
   'projectGroup.list': { groups: ProjectGroup[] }
   'projectGroup.moveProject': { repo: Repo }
   'projectGroup.scanNested': NestedRepoScanResult
+  'projectGroup.syncCoordinatorContext': { updated: boolean }
   'projectGroup.update': { group: ProjectGroup | null }
   'projectGroup.updateMany': { groups: ProjectGroup[] | null }
   'projectHostSetup.create': { result: ProjectHostSetupCreateResult }

@@ -931,6 +931,7 @@ import {
   ProjectUpdate
 } from './projects/project-runtime-params'
 import {
+  ProjectGroupCoordinatorSync,
   ProjectGroupCreate,
   ProjectGroupHooksCheck,
   ProjectGroupImportNested,
@@ -2452,6 +2453,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'projectGroup.list': null,
   'projectGroup.moveProject': ProjectGroupMoveProject,
   'projectGroup.scanNested': ProjectGroupScanNested,
+  'projectGroup.syncCoordinatorContext': ProjectGroupCoordinatorSync,
   'projectGroup.update': ProjectGroupUpdate,
   'projectGroup.updateMany': ProjectGroupUpdateMany,
   'projectHostSetup.clone': ProjectHostSetupClone,

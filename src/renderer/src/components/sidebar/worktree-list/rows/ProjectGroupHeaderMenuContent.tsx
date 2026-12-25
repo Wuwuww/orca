@@ -1,6 +1,8 @@
+import { useBotsEnabled } from '@/lib/bot-catalog'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import React from 'react'
 import { isSecondaryAppWindow } from '@/lib/workspace/ownership/window-ownership-client'
-import { Layers, RefreshCw } from 'lucide-react'
+import { ExternalLink, Layers, RefreshCw, Sparkles, Unplug } from 'lucide-react'
 import { toast } from 'sonner'
 import { DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { applyMultiRepoProjectUpgradeResult } from '@/lib/workspace/project-group-upgrade'
@@ -20,6 +22,11 @@ export function ProjectGroupHeaderMenuContent({
   label,
   projectGroup,
   onRefreshProjectGroup,
+  coordinatorBotId,
+  onCreateCoordinator,
+  onAssignCoordinator,
+  onOpenCoordinator,
+  onUnbindCoordinator,
   onRename,
   onDelete
 }: {
@@ -28,10 +35,16 @@ export function ProjectGroupHeaderMenuContent({
   label: string
   projectGroup: ProjectGroup | null
   onRefreshProjectGroup?: (projectGroup: ProjectGroup) => void
+  coordinatorBotId?: string | null
+  onCreateCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  onAssignCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  onOpenCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  onUnbindCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
   onRename: (groupId: string, currentName: string, hostId?: ExecutionHostId) => void
   onDelete: (groupId: string, groupName: string, hostId?: ExecutionHostId) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const botsEnabled = useBotsEnabled()
   const onRefresh = getFolderProjectGroupRefreshHandler(projectGroup, onRefreshProjectGroup)
   const canUpgradeToMultiRepo = Boolean(
     projectGroup &&
@@ -95,6 +108,44 @@ export function ProjectGroupHeaderMenuContent({
           {t('auto.components.sidebar.WorktreeList.refreshProjectGroup', 'Refresh projects')}
         </DropdownMenuItem>
       ) : null}
+      {!botsEnabled ||
+      hostId !== 'local' ||
+      isWebClientLocation() ||
+      isSecondaryAppWindow() ? null : coordinatorBotId ? (
+        <>
+          <DropdownMenuItem onSelect={() => onOpenCoordinator(groupId, hostId)}>
+            <ExternalLink className="size-3.5" />
+            {t('auto.components.sidebar.WorktreeList.openGroupCoordinator', 'Open coordinator bot')}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onAssignCoordinator(groupId, hostId)}>
+            <Sparkles className="size-3.5" />
+            {t(
+              'auto.components.sidebar.WorktreeList.changeGroupCoordinator',
+              'Change coordinator bot…'
+            )}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onUnbindCoordinator(groupId, hostId)}>
+            <Unplug className="size-3.5" />
+            {t('auto.components.sidebar.WorktreeList.unbindGroupCoordinator', 'Unbind coordinator')}
+          </DropdownMenuItem>
+        </>
+      ) : (
+        <>
+          <DropdownMenuItem onSelect={() => onCreateCoordinator(groupId, hostId)}>
+            <Sparkles className="size-3.5" />
+            {t(
+              'auto.components.sidebar.WorktreeList.createGroupCoordinator',
+              'Create group coordinator bot…'
+            )}
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => onAssignCoordinator(groupId, hostId)}>
+            {t(
+              'auto.components.sidebar.WorktreeList.assignGroupCoordinator',
+              'Assign coordinator bot…'
+            )}
+          </DropdownMenuItem>
+        </>
+      )}
       <DropdownMenuItem onSelect={() => onRename(groupId, label, hostId)}>
         {t('auto.components.sidebar.WorktreeList.4d7b73658c', 'Rename group')}
       </DropdownMenuItem>

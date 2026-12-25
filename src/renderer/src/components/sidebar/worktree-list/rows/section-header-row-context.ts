@@ -30,6 +30,10 @@ export type SectionHeaderRowContext = {
   projectActions: RepoHeaderProjectActions
   onRenameProjectGroup: (groupId: string, currentName: string, hostId?: ExecutionHostId) => void
   onDeleteProjectGroup: (groupId: string, groupName: string, hostId?: ExecutionHostId) => void
+  onCreateProjectGroupCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  onAssignProjectGroupCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  onOpenProjectGroupCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
+  onUnbindProjectGroupCoordinator: (groupId: string, hostId?: ExecutionHostId) => void
   onRefreshProjectGroup?: (projectGroup: ProjectGroup) => void
   onCreateFolderWorkspace: (projectGroup: ProjectGroup) => void
   onWorkspaceStatusDragOver: (event: React.DragEvent, status: WorkspaceStatus) => void

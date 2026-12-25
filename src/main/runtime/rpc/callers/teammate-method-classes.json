@@ -1257,6 +1257,7 @@
     "projectGroup.delete",
     "projectGroup.importNested",
     "projectGroup.scanNested",
+    "projectGroup.syncCoordinatorContext",
     "projectGroup.update",
     "projectGroup.updateMany",
     "projectHostSetup.clone",

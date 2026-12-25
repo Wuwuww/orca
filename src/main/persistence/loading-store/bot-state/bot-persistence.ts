@@ -258,6 +258,13 @@ export class BotPersistence {
       }
     }
     if (!remaining.some((entry) => entry.id === bot.id)) {
+      for (const group of state.projectGroups ?? []) {
+        if (group.coordinatorBotId === bot.id) {
+          delete group.coordinatorBotId
+          delete group.coordinatorBoundAt
+          scheduleSave(scheduling, ['projectGroups'])
+        }
+      }
       const botShares = removeBotShares(state.botShares, bot.id)
       if (botShares === undefined) {
         delete state.botShares
